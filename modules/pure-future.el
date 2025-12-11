@@ -55,6 +55,11 @@
   (nerd-icons-icon-for-files
    nerd-icons-icon-for-dir))
 
+;;;;; = nerd-icons-dired - icons for dired
+(use-package nerd-icons-dired
+  :hook
+  (dired-mode . nerd-icons-dired-mode))
+
 ;;;;; = nerd-icons-corfu - icons for corfu
 (use-package nerd-icons-corfu
   :commands
@@ -108,6 +113,24 @@
   ("C-x u" . vundo))
 
 ;;;; File Management
+;;;;; = dired-sidebar - light weight file explorer
+(use-package dired-sidebar
+  :config
+  (push 'toggle-window-split dired-sidebar-toggle-hidden-commands)
+  (push 'rotate-windows dired-sidebar-toggle-hidden-commands)
+  (defun pure-dired-sidebar-toggle ()
+    "Toggle both `dired-sidebar' and `ibuffer-sidebar'."
+    (interactive)
+    (dired-sidebar-toggle-sidebar)
+    (ibuffer-sidebar-toggle-sidebar))
+  :custom
+  (dired-sidebar-subtree-line-prefix "..")
+  (dired-sidebar-theme 'nerd-icons)
+  (dired-sidebar-use-term-integration t)
+  (dired-sidebar-use-custom-font t)
+  :bind
+  ("C-x C-n" . pure-dired-sidebar-toggle))
+
 ;;;; Buffer Management
 
 ;;;; Window Management
