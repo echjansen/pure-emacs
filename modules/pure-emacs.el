@@ -1348,6 +1348,18 @@ Requires a ~./authinfo.gpg file containing the entries."
 
 ;;;; Communication
 
+;;;;; = tramp - Remote connection with ssh (and others)
+;; usage:
+;; <C-x C-f> ssh:<user>@<server>#port:<path>
+(use-package tramp
+  :ensure nil
+  :config
+  (put 'temporary-file-directory 'standard-value `(,temporary-file-directory))
+  :custom
+  (tramp-backup-directory-alist backup-directory-alist)
+  (tramp-default-method "ssh")
+  (tramp-default-proxies-alist nil))
+
 ;;;;; = newsticker - rss feed reader
 ;; Modern version is elfeed and elfeed org
 ;; Keybindings with "C-h m"
