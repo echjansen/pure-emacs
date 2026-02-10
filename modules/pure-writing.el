@@ -66,6 +66,7 @@
 ;; Includes two function to validate the 'effcitiveness' of the text
 ;; writegood-grade-level and writegood-reading-ease
 (use-package writegood-mode
+  :disabled
   :init
   :custom-face
   ;;(writegood-weasels-face ((t (:background "red" :foreground "white"))) )
@@ -107,7 +108,7 @@
   (denote-file-type nil)
   ;; What fields to provide when creating new notes
   ;; title, keywords, signature, subdirectory, template, date
-  (denote-prompts '(title subdirectory keywords template))
+  (denote-prompts '(title keywords))
   ;; Use historical note fields for new notes selection in minibuffer.
   (denote-history-completion-in-prompts t)
   ;; What fields are propmpted historical to provide for new note creation.
@@ -169,27 +170,21 @@
    denote-org-dblock-insert-files-as-headings))
 
 ;;;;; = denote-silo - multiple isololated note folders
-;; depreciated
 ;; Have multiple directories for notes that are isolated from each other
 ;; Each silo requires a hidden file, which contains instructions for denote.
-;; ;;; Directory Local Variables.  For more information evaluate:
-;; ;;;
-;; ;;;     (info "(emacs) Directory Variables")
-
-;; ((nil . ((denote-directory . "/path/to/silo/work")
-;;          (denote-known-keywords . ("project" "meeting"))
-;;          (denote-infer-keywords . nil)))
-;;  (org-mode . ((org-hide-emphasis-markers . t)
-;;               (org-hide-macro-markers . t)
-;;               (org-hide-leading-stars . t))))
 (use-package denote-silo
   :after (denote)
-  :disabled
+  :commands
+  (denote-silo-create-note)
   :defines
   (pure-dir-private)
   :config
   (add-to-list 'denote-silo-directories
-               (expand-file-name "notes_private" pure-dir-private )))
+               (expand-file-name "notes_private" pure-dir-private))
+  (add-to-list 'denote-silo-directories
+               (expand-file-name "computers" pure-dir-notes))
+  (add-to-list 'denote-silo-directories
+               (expand-file-name "health" pure-dir-notes)))
 
 ;;; Provide:
 (provide 'pure-writing)
