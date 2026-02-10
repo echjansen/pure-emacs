@@ -52,9 +52,42 @@
 ;;;; Search and Replace
 ;;;; Keys
 ;;;; Editing
+;;;; Finance
+;;;;; = beancount - ledger
+;;
+(use-package beancount
+  :mode
+  ("\\.beancount\\'" . beancount-mode)
+  :custom
+  (beancount-transaction-indent 2)
+  (beancount-number-alignment-column 50)
+  (beancount-highlight-transaction-at-point t)
+  :hook
+  (beancount-mode . outline-minor-mode)
+  (beancount-mode . #'outline-minor-mode)
+  (beancount-mode . #'flymake-bean-check-enable))
+
 ;;;; Navigation
 ;;;; Coding
 ;;;; Coding and Programming Languages
+;;;;; = nix - nix language
+;; Note that the nix languahe server is only available when running nix
+;; tree-sitter-nix
+(use-package nix-ts-mode
+  :after (treesit)
+  :mode "\\.nix\\'"
+  :init
+  (pure-treesit-install-and-remap
+   'nix
+   "https://github.com/nix-community/tree-sitter-nix"
+   :revision "master"
+   :source-dir "src"
+   :modes '(nix-mode)
+   :remap 'nix-ts-mode
+   :org-src '("nix" . nix-ts))
+  :custom
+  (nix-ts-mode-indent-offset 2))
+
 ;;;; Writing and Note Taking
 ;;;;; = markdown - markdown-mode
 ;; Edit markdown files (*.md)
