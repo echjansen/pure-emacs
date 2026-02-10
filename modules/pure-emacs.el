@@ -908,6 +908,7 @@ If the major mode is not in `mode-list`, return an empty string."
 ;; Useful for large code files that have no other narrowing assistance.
 ;; Executed with the unusual C-c @ ... keybindings.
 (use-package hideshow
+  :disabled
   :ensure nil
   :custom
   (hs-hide-comments-when-hiding all nil)
@@ -1019,7 +1020,7 @@ name and a corresponding major mode."
           (lambda ()
             (add-to-list 'org-src-lang-modes org-src))))))
   :custom
-  (treesit-font-lock-level 2)
+  (treesit-font-lock-level 4)
   (treesit-outline-predicate nil)
   (treesit-simple-imenu-settings t))
 
