@@ -59,7 +59,8 @@
 ;;;;; Create directories if non existing
 (dolist (dir (list pure-dir-cache
                    pure-dir-backup
-                   pure-dir-notes))
+                   pure-dir-notes
+                   pure-dot-emacs))
   (unless (file-directory-p dir)
     (make-directory dir t)))
 
