@@ -245,6 +245,17 @@
   ((bash-ts-mode . eglot-ensure)
    (bash-ts-mode . corfu-mode)))
 
+;;;;; = Common Lisp
+;;;;;; = sly - lisp repl
+;; Requires a lisp to be installed. Common is SBCL
+;; (use-package sly
+;;   :disabled
+;;   :commands (sly)
+;;   :custom
+;;   (inferior-lisp-program "/usr/bin/sbcl")
+;;   :hook
+;;   ((lisp-mode . sly-mode)))
+
 ;;;; Org mode extensions to support Hugo (org to md)
 ;;;;; = ox-hugo - export from org to md files
 (use-package ox-hugo

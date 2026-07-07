@@ -13,6 +13,7 @@ install: clean ## (re)install Emacs
 	rm init.elc
 
 emacs: clean
+	rm -rf eln-cache
 	${EMACS} -Q -batch -f batch-byte-compile init.el modules/*.el
 	rm init.elc
 
