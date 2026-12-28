@@ -41,7 +41,12 @@
         (setq use-package-verbose t)
         (setq use-package-minimum-reported-time 0.001))
     (setq use-package-compute-statistics nil))
-  (setq use-package-always-ensure t)
+  ;; Only while byte compiling.  Loading this file from source runs the body
+  ;; above at startup, and an enabled ensure makes use-package call
+  ;; `use-package-ensure-elpa' for every form - which loads package.el and,
+  ;; for any missing package, refreshes the archive indexes over the network.
+  (when (bound-and-true-p byte-compile-current-file)
+    (setq use-package-always-ensure t))
   (setq use-package-always-defer t)
   (setq use-package-expand-minimally t))
 
@@ -77,11 +82,17 @@
 
 ;;;;; = cus-edit - Emacs customisation
 ;; Overriding pure-emacs default settings with 'customize-save-variable'.
+;; `custom-file' is set with `setq' rather than `:custom': `:custom' expands
+;; to `customize-set-variable', which is autoloaded from cus-edit and would
+;; pull that file in (~24ms) during init, even though `custom-file' is a plain
+;; variable.  `custom-set-variables' (what custom-file actually contains)
+;; lives in preloaded `custom.el'.  cus-edit still gets loaded a moment later
+;; by `winner-mode' (which calls `setopt'), but that happens in
+;; `after-init-hook', off the init path.
 (use-package cus-edit
   :ensure nil
-  :demand t
-  :custom
-  (custom-file pure-custom-file)
+  :init
+  (setq custom-file pure-custom-file)
   :hook
   (emacs-startup . (lambda () (load custom-file))))
 
@@ -371,7 +382,10 @@ If the major mode is not in `mode-list`, return an empty string."
 ;;;;; = ibuffer - buffer management
 ;; C-c b    - buffer selection using the minibuffer.
 ;; C-x C-b  - buffer selection with info using ibuffer.
-(require 'cl-seq)
+;; `cl-seq' (cl-set-difference, cl-remove-duplicates) is only used by the
+;; ibuffer configuration below, so it is required from there instead of on
+;; every startup.
+(eval-when-compile (require 'cl-seq))
 (use-package ibuffer
   :ensure nil
   :commands
@@ -388,6 +402,7 @@ If the major mode is not in `mode-list`, return an empty string."
   (ibuffer-show-empty-filter-groups nil)
   (ibuffer-display-summary nil)
   :config
+  (require 'cl-seq)
 
   ;; Display vc status info in the ibuffer list.
   (defun ibuffer-vc--state (file)
@@ -870,20 +885,21 @@ If the major mode is not in `mode-list`, return an empty string."
               ("M-3"        . outline-show-level3)
               ("M-4"        . outline-show-level4))
   :hook
-  (emacs-lisp-mode . (lambda ()
-                       (outline-minor-mode)
-                       ;; prevent `outline-level' being overwritten by `lispy'
-                       (setq-local outline-level #'outline-level)
-                       ;; setup heading regexp specific to `emacs-lisp-mode'
-                       (setq-local outline-regexp ";;;\\(;* \\)")
-                       ;; heading alist allows for subtree-like folding
-                       (setq-local outline-heading-alist
-                                   '((";;; " . 1)
-                                     (";;;; " . 2)
-                                     (";;;;; " . 3)
-                                     (";;;;;; " . 4)
-                                     (";;;;;;; " . 5)))
-                       (outline-hide-sublevels 3)))
+  ((lisp-mode emacs-lisp-mode)
+   . (lambda ()
+       (outline-minor-mode)
+       ;; prevent `outline-level' being overwritten by `lispy'
+       (setq-local outline-level #'outline-level)
+       ;; setup heading regexp specific to `emacs-lisp-mode'
+       (setq-local outline-regexp ";;;\\(;* \\)")
+       ;; heading alist allows for subtree-like folding
+       (setq-local outline-heading-alist
+                   '((";;; " . 1)
+                     (";;;; " . 2)
+                     (";;;;; " . 3)
+                     (";;;;;; " . 4)
+                     (";;;;;;; " . 5)))
+       (outline-hide-sublevels 3)))
   ((sh-mode bash-ts-mode)
    . (lambda ()
        (outline-minor-mode)

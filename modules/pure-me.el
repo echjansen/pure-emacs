@@ -38,7 +38,12 @@
         (setq use-package-verbose t)
         (setq use-package-minimum-reported-time 0.001))
     (setq use-package-compute-statistics nil))
-  (setq use-package-always-ensure t)
+  ;; Only while byte compiling.  Loading this file from source runs the body
+  ;; above at startup, and an enabled ensure makes use-package call
+  ;; `use-package-ensure-elpa' for every form - which loads package.el and,
+  ;; for any missing package, refreshes the archive indexes over the network.
+  (when (bound-and-true-p byte-compile-current-file)
+    (setq use-package-always-ensure t))
   (setq use-package-always-defer t)
   (setq use-package-expand-minimally t))
 
@@ -65,6 +70,9 @@
                   define-feature
                   register-provider
                   register-catalog
+                  register-pipeline-hook
+                  register-action-type
+                  ;; register-fact-prober
                   use-feature))
     (put form 'lisp-indent-function 1)))
 

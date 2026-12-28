@@ -42,7 +42,12 @@
         (setq use-package-verbose t)
         (setq use-package-minimum-reported-time 0.001))
     (setq use-package-compute-statistics nil))
-  (setq use-package-always-ensure t)
+  ;; Only while byte compiling.  Loading this file from source runs the body
+  ;; above at startup, and an enabled ensure makes use-package call
+  ;; `use-package-ensure-elpa' for every form - which loads package.el and,
+  ;; for any missing package, refreshes the archive indexes over the network.
+  (when (bound-and-true-p byte-compile-current-file)
+    (setq use-package-always-ensure t))
   (setq use-package-always-defer t)
   (setq use-package-expand-minimally t))
 
@@ -71,7 +76,14 @@
 
 (use-package doom-modeline
   :ensure t
-  :hook (after-init . doom-modeline-mode))
+  :commands
+  (doom-modeline-mode)
+  :init
+  ;; Enabling it costs ~90ms.  Run it once Emacs has been idle instead of in
+  ;; `after-init-hook', so the modeline starts as the plain default and is
+  ;; replaced a moment later.  The `:commands' entry keeps the autoload, since
+  ;; without the `:hook' use-package no longer generates one.
+  (run-with-idle-timer 0.5 nil #'doom-modeline-mode))
 
 ;;;; Help and Information
 
@@ -202,8 +214,13 @@
 ;;;;; = corfu-history - display used candidates first
 (use-package corfu-history
   :ensure nil
-  :config
-  (add-to-list 'savehist-additional-variables 'corfu-history)
+  :init
+  ;; Register through `with-eval-after-load' rather than `:config': savehist.el
+  ;; is only loaded on `after-init', but this `:config' can run much earlier -
+  ;; on a first run the package installation creates buffers in `prog-mode',
+  ;; which fires the hook below and loads this file before `savehist' exists.
+  (with-eval-after-load 'savehist
+    (add-to-list 'savehist-additional-variables 'corfu-history))
   :hook
   (prog-mode . corfu-history-mode))
 

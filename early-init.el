@@ -1,4 +1,4 @@
-;;; early-init.el --- Early initialization. -*- no-byte-compile: t -*-
+;;; early-init.el --- Early initialization. -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2024 echjansen
 
@@ -39,10 +39,22 @@
 (setq auto-save-list-file-prefix nil)
 
 ;;;; Natively compile *.el files (emacs 29>)
-(customize-set-variable 'native-comp-async-report-warnings-errors 'silent)
-(customize-set-variable 'native-comp-warning-on-missing-source pure-enable-debug)
-(customize-set-variable 'native-comp-speed 2)
-(customize-set-variable 'native-comp-jit-compilation t)
+;; Plain `setq', not `customize-set-variable': the latter is autoloaded from
+;; cus-edit, which costs ~24ms to load during early startup.  None of these
+;; four variables has a `custom-set' property, so `customize-set-variable'
+;; would end up doing `set-default' anyway.  Setting them before `comp' is
+;; loaded is fine: `defcustom' leaves an already-bound variable alone.
+;; Declared (without a value) so the byte compiler doesn't warn about
+;; assigning to free variables; `comp' still supplies the real defaults for
+;; anything not set here.
+(defvar native-comp-async-report-warnings-errors)
+(defvar native-comp-warning-on-missing-source)
+(defvar native-comp-speed)
+(defvar native-comp-jit-compilation)
+(setq native-comp-async-report-warnings-errors 'silent
+      native-comp-warning-on-missing-source pure-enable-debug
+      native-comp-speed 2
+      native-comp-jit-compilation t)
 
 ;;;; Performance
 ;; In noninteractive sessions, prioritize non-byte-compiled source files to
@@ -161,16 +173,23 @@
             (setq file-name-handler-alist pure-file-name-handler-alist)
             ;; Reset garbage collection
             (setq gc-cons-threshold 2000000)
-            ;; Startup time message
-            (message
-             (format "Pure-Emacs ready in %.5f seconds with %d garbage collections."
-                     (float-time (time-subtract after-init-time before-init-time))
-                     gcs-done))))
+            ;; Startup time message.
+            ;; `after-init-time' is stamped *before* `after-init-hook' runs
+            ;; (see startup.el), so the init time on its own hides all the
+            ;; work done by the startup hooks.  Report both.
+            (let ((init (float-time (time-subtract after-init-time before-init-time)))
+                  (total (float-time (time-subtract (current-time) before-init-time))))
+              (message
+               "Pure-Emacs ready in %.5f seconds (%.5f init + %.5f startup hooks) with %d garbage collections."
+               total init (- total init) gcs-done))))
 
+;; `seq' is preloaded, `cl-lib' is not: using a `cl-' function here would
+;; force cl-lib to be loaded during early startup (it used to work only as
+;; a side effect of the missing lexical-binding warning).
 (setq load-path
-      (cl-remove-if (lambda (p)
-                      (string-match-p "site-lisp" p))
-                    load-path))
+      (seq-remove (lambda (p)
+                    (string-match-p "site-lisp" p))
+                  load-path))
 
 (provide 'early-init)
 ;;; early-init.el ends here

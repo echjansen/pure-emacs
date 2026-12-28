@@ -41,7 +41,12 @@
         (setq use-package-verbose t)
         (setq use-package-minimum-reported-time 0.001))
     (setq use-package-compute-statistics nil))
-  (setq use-package-always-ensure t)
+  ;; Only while byte compiling.  Loading this file from source runs the body
+  ;; above at startup, and an enabled ensure makes use-package call
+  ;; `use-package-ensure-elpa' for every form - which loads package.el and,
+  ;; for any missing package, refreshes the archive indexes over the network.
+  (when (bound-and-true-p byte-compile-current-file)
+    (setq use-package-always-ensure t))
   (setq use-package-always-defer t)
   (setq use-package-expand-minimally t))
 
@@ -159,10 +164,15 @@
 ;; python - pacman -S python-debugpy (or, pip install debugpy)
 (use-package dape
   :commands
-  (dape)
+  (dape
+   dape-breakpoint-load)
   :custom
   (dape-buffer-window-arrangement 'right)
   (dape-inlay-hints t)
+  :init
+  ;; Restoring the saved breakpoints loads all of dape (~80ms).  Do it once
+  ;; Emacs has been idle for a second instead of during startup.
+  (run-with-idle-timer 1 nil #'dape-breakpoint-load)
   :config
   (add-to-list 'dape-configs
                '(python
@@ -183,7 +193,6 @@
   (dape-mode    . repeat-mode)
   (dape-mode    . eldoc-mode)
   (kill-emacs   . dape-breakpoint-save)
-  (after-init   . dape-breakpoint-load)
   (dape-compile . kill-buffer))
 
 ;;;; Programming languages
